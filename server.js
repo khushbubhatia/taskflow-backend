@@ -17,15 +17,24 @@ const app = express();
 const allowedOrigins = [
   'http://localhost:5173',
   'https://taskflow-frontend-alpha.vercel.app',
-  'https://taskflow.vercel.app'
-];
+  'https://taskflow.vercel.app',
+  'https://taskflow-kanban-board.app',
+  'https://www.taskflow-kanban-board.app',
+  ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : []),
+  ...(process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
+    : [])
+].filter((origin, index, list) => list.indexOf(origin) === index);
 
 app.use(cors({
   origin: function(origin, callback) {
     // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
     
-    if (allowedOrigins.indexOf(origin) !== -1) {
+    if (
+      allowedOrigins.indexOf(origin) !== -1 ||
+      /\.vercel\.app$/.test(origin)
+    ) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));
